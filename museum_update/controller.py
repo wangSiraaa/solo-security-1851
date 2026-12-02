@@ -10,6 +10,7 @@ from .errors import PowerCut, StateError, VerificationError
 from .packages import VerifiedPackage, verify_package
 from .security import sign_payload
 from .store import Store, add_event, new_device_secret, utc_now
+from .timekeep import initialize_timekeeping, observe_boot_change
 
 
 DEADLINE_SHIFT = 3
@@ -277,6 +278,7 @@ def initialize_state(
         receipt_id=receipt["receipt_id"],
         generation=6,
     )
+    initialize_timekeeping(state)
     store.save(state)
     return state
 
@@ -591,6 +593,7 @@ def boot_machine(
             machine["rollback_slot"] = old_active
             machine["active_slot"] = boot_slot
             machine["trial_slot"] = None
+            observe_boot_change(store, state, machine_id)
             if not machine["bridge_burned"]:
                 machine["state"] = "gen6_active_uncommitted" if generation >= 6 else "gen5_active"
             add_event(
@@ -646,6 +649,7 @@ def boot_machine(
     if allowed and old_slot is not None:
         machine["trial_slot"] = None
         machine["active_slot"] = old_slot
+        observe_boot_change(store, state, machine_id)
         old_gen = int(machine["slots"][old_slot]["generation"])
         recovery_receipt = _new_receipt(
             store,

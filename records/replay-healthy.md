@@ -76,8 +76,8 @@ M3  丙机  第五代运行中（未烧桥，可回退）  a:5代  -  5  未烧 
 - 已经见到的失败: 无
 
 ## 历次试启动/恢复回执
-- R-M1-0001 班0 b槽 第6代 trial=pass (sig 105ef61970e0…)；起点前已见到的甲机第一次试启合格回执
-- R-M1-0002 班1 b槽 第6代 boot_self_check=pass (sig 82cc4b7feffb…)；甲机第二次自检：持续健康
+- R-M1-0001 班0 b槽 第6代 trial=pass (sig f8cc9e8e6615…)；起点前已见到的甲机第一次试启合格回执
+- R-M1-0002 班1 b槽 第6代 boot_self_check=pass (sig 660a9f94c990…)；甲机第二次自检：持续健康
 
 ## 班次时间线
 - 班0 #2 [trial_pass] 甲机第六代第一次试启自检通过，已登记接班；回旧版的桥仍在。
@@ -108,8 +108,8 @@ M3  丙机  第五代运行中（未烧桥，可回退）  a:5代  -  5  未烧 
   - 班1 由 maintainer-zhou 执行；5→6；理由: 两张连续合格真机回执，烧桥时机成熟
 
 ## 历次试启动/恢复回执
-- R-M1-0001 班0 b槽 第6代 trial=pass (sig 105ef61970e0…)；起点前已见到的甲机第一次试启合格回执
-- R-M1-0002 班1 b槽 第6代 boot_self_check=pass (sig 82cc4b7feffb…)；甲机第二次自检：持续健康
+- R-M1-0001 班0 b槽 第6代 trial=pass (sig f8cc9e8e6615…)；起点前已见到的甲机第一次试启合格回执
+- R-M1-0002 班1 b槽 第6代 boot_self_check=pass (sig 660a9f94c990…)；甲机第二次自检：持续健康
 
 ## 班次时间线
 - 班0 #2 [trial_pass] 甲机第六代第一次试启自检通过，已登记接班；回旧版的桥仍在。
@@ -164,7 +164,7 @@ M3  丙机  第五代运行中（未烧桥，可回退）  a:5代  -  5  未烧 
   - 班1 staff-lin: read-archive-card CARD-1042（field-ops-v5）
 
 ## 历次试启动/恢复回执
-- R-M2-0003 班1 b槽 第6代 boot_self_check=pass (sig f26716f10532…)；乙机第一次试启合格
+- R-M2-0003 班1 b槽 第6代 boot_self_check=pass (sig 38ab013344dd…)；乙机第一次试启合格
 
 ## 班次时间线
 - 班1 #4 [field_operation] 按旧合同 field-ops-v5 接受现场操作：read-archive-card CARD-1042
@@ -173,7 +173,8 @@ M3  丙机  第五代运行中（未烧桥，可回退）  a:5代  -  5  未烧 
 - 班1 #9 [resume_switch] 掉电恢复：根据持久记录重新选择 b 试启槽。
 - 班1 #10 [resume_await_boot] 掉电恢复完成：安装单等待开机自检。
 - 班1 #11 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 1 次）。
-- 班1 #12 [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
+- 班1 #12 [time_recalibrated_by_boot] 实启代次 5→6：时刻校准纪元推进，旧取时证/时段券不再为当前校准。
+- 班1 #13 [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
 ```
 
 ### 进入第 2 班
@@ -214,8 +215,8 @@ M3  丙机  第五代运行中（未烧桥，可回退）  a:5代  -  5  未烧 
   - 班1 staff-lin: read-archive-card CARD-1042（field-ops-v5）
 
 ## 历次试启动/恢复回执
-- R-M2-0003 班1 b槽 第6代 boot_self_check=pass (sig f26716f10532…)；乙机第一次试启合格
-- R-M2-0004 班2 b槽 第6代 boot_self_check=pass (sig 432e3e1420f8…)；乙机第二次自检合格
+- R-M2-0003 班1 b槽 第6代 boot_self_check=pass (sig 38ab013344dd…)；乙机第一次试启合格
+- R-M2-0004 班2 b槽 第6代 boot_self_check=pass (sig 79f239d4e74e…)；乙机第二次自检合格
 
 ## 班次时间线
 - 班1 #4 [field_operation] 按旧合同 field-ops-v5 接受现场操作：read-archive-card CARD-1042
@@ -224,8 +225,9 @@ M3  丙机  第五代运行中（未烧桥，可回退）  a:5代  -  5  未烧 
 - 班1 #9 [resume_switch] 掉电恢复：根据持久记录重新选择 b 试启槽。
 - 班1 #10 [resume_await_boot] 掉电恢复完成：安装单等待开机自检。
 - 班1 #11 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 1 次）。
-- 班1 #12 [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
-- 班2 #14 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
+- 班1 #12 [time_recalibrated_by_boot] 实启代次 5→6：时刻校准纪元推进，旧取时证/时段券不再为当前校准。
+- 班1 #13 [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
+- 班2 #15 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
 ```
 
 `$ python3 -m museum_update --state-dir <state> commit M2 --by maintainer-zhou --reason 第二次连续自检合格`
@@ -252,8 +254,8 @@ M3  丙机  第五代运行中（未烧桥，可回退）  a:5代  -  5  未烧 
   - 班1 staff-lin: read-archive-card CARD-1042（field-ops-v5）
 
 ## 历次试启动/恢复回执
-- R-M2-0003 班1 b槽 第6代 boot_self_check=pass (sig f26716f10532…)；乙机第一次试启合格
-- R-M2-0004 班2 b槽 第6代 boot_self_check=pass (sig 432e3e1420f8…)；乙机第二次自检合格
+- R-M2-0003 班1 b槽 第6代 boot_self_check=pass (sig 38ab013344dd…)；乙机第一次试启合格
+- R-M2-0004 班2 b槽 第6代 boot_self_check=pass (sig 79f239d4e74e…)；乙机第二次自检合格
 
 ## 班次时间线
 - 班1 #4 [field_operation] 按旧合同 field-ops-v5 接受现场操作：read-archive-card CARD-1042
@@ -262,9 +264,10 @@ M3  丙机  第五代运行中（未烧桥，可回退）  a:5代  -  5  未烧 
 - 班1 #9 [resume_switch] 掉电恢复：根据持久记录重新选择 b 试启槽。
 - 班1 #10 [resume_await_boot] 掉电恢复完成：安装单等待开机自检。
 - 班1 #11 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 1 次）。
-- 班1 #12 [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
-- 班2 #14 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
-- 班2 #15 [bridge_burned] 不可逆承诺：最低可启动代次 5→6；此后第 5 代启动会被拒绝。
+- 班1 #12 [time_recalibrated_by_boot] 实启代次 5→6：时刻校准纪元推进，旧取时证/时段券不再为当前校准。
+- 班1 #13 [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
+- 班2 #15 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
+- 班2 #16 [bridge_burned] 不可逆承诺：最低可启动代次 5→6；此后第 5 代启动会被拒绝。
 ```
 
 ### 丙机第 2 班安装
@@ -303,14 +306,15 @@ M3  丙机  第六代已切为试启槽，等待开机自检  a:5代  b  5  未�
 - 已经见到的失败: 无
 
 ## 历次试启动/恢复回执
-- R-M3-0005 班2 b槽 第6代 boot_self_check=pass (sig f051098468c2…)；丙机第一次试启合格
+- R-M3-0005 班2 b槽 第6代 boot_self_check=pass (sig 7d0bd71eb4f2…)；丙机第一次试启合格
 
 ## 班次时间线
-- 班2 #16 [install_verified] 安装单 TICKET-M3-G6-001 的字节、代次、组件清单和批准摘要核对通过。
-- 班2 #17 [slot_written] 第 6 代已写入 b 槽并逐文件复核；写文件不等于接班。
-- 班2 #18 [slot_switched] 启动选择器已设为 b 槽一次性试启；尚需开机自检回执。
-- 班2 #19 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 1 次）。
-- 班2 #20 [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
+- 班2 #17 [install_verified] 安装单 TICKET-M3-G6-001 的字节、代次、组件清单和批准摘要核对通过。
+- 班2 #18 [slot_written] 第 6 代已写入 b 槽并逐文件复核；写文件不等于接班。
+- 班2 #19 [slot_switched] 启动选择器已设为 b 槽一次性试启；尚需开机自检回执。
+- 班2 #20 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 1 次）。
+- 班2 #21 [time_recalibrated_by_boot] 实启代次 5→6：时刻校准纪元推进，旧取时证/时段券不再为当前校准。
+- 班2 #22 [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
 ```
 
 ### 进入第 3 班统一停用点
@@ -349,16 +353,17 @@ M3  丙机  第六代已接班但未烧桥；后续失败仍可回退第五代  
 - 已经见到的失败: 无
 
 ## 历次试启动/恢复回执
-- R-M3-0005 班2 b槽 第6代 boot_self_check=pass (sig f051098468c2…)；丙机第一次试启合格
-- R-M3-0006 班3 b槽 第6代 boot_self_check=pass (sig 4e4eac5ca155…)；丙机第二次自检仍健康
+- R-M3-0005 班2 b槽 第6代 boot_self_check=pass (sig 7d0bd71eb4f2…)；丙机第一次试启合格
+- R-M3-0006 班3 b槽 第6代 boot_self_check=pass (sig f86d7fe17f10…)；丙机第二次自检仍健康
 
 ## 班次时间线
-- 班2 #16 [install_verified] 安装单 TICKET-M3-G6-001 的字节、代次、组件清单和批准摘要核对通过。
-- 班2 #17 [slot_written] 第 6 代已写入 b 槽并逐文件复核；写文件不等于接班。
-- 班2 #18 [slot_switched] 启动选择器已设为 b 槽一次性试启；尚需开机自检回执。
-- 班2 #19 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 1 次）。
-- 班2 #20 [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
-- 班3 #22 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
+- 班2 #17 [install_verified] 安装单 TICKET-M3-G6-001 的字节、代次、组件清单和批准摘要核对通过。
+- 班2 #18 [slot_written] 第 6 代已写入 b 槽并逐文件复核；写文件不等于接班。
+- 班2 #19 [slot_switched] 启动选择器已设为 b 槽一次性试启；尚需开机自检回执。
+- 班2 #20 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 1 次）。
+- 班2 #21 [time_recalibrated_by_boot] 实启代次 5→6：时刻校准纪元推进，旧取时证/时段券不再为当前校准。
+- 班2 #22 [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
+- 班3 #24 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
 ```
 
 ### 班点清理：丙机不得一直停在试装，自动承诺第六代
@@ -397,18 +402,20 @@ M3  丙机  第六代已永久承诺；最低代次已提高，不能回第五�
 1   9     M2    -              [resume_switch] 掉电恢复：根据持久记录重新选择 b 试启槽。
 1   10    M2    -              [resume_await_boot] 掉电恢复完成：安装单等待开机自检。
 1   11    M2    pass     6     [boot_pass] 第 6 代在 b 槽自检通过（连续合格 1 次）。
-1   12    M2    -        6     [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
-2   13    -     -              [shift_advanced] 进入第 2 班。
-2   14    M2    pass     6     [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
-2   15    M2    commit         [bridge_burned] 不可逆承诺：最低可启动代次 5→6；此后第 5 代启动会被拒绝。
-2   16    M3    -              [install_verified] 安装单 TICKET-M3-G6-001 的字节、代次、组件清单和批准摘要核对通过。
-2   17    M3    -              [slot_written] 第 6 代已写入 b 槽并逐文件复核；写文件不等于接班。
-2   18    M3    -              [slot_switched] 启动选择器已设为 b 槽一次性试启；尚需开机自检回执。
-2   19    M3    pass     6     [boot_pass] 第 6 代在 b 槽自检通过（连续合格 1 次）。
-2   20    M3    -        6     [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
-3   21    -     -              [deadline_reached] 第 3 班停用点已到：第 5 代开机将被拒绝；请对合格第六代执行 reconcile/commit，不能让其一直停在试装。
-3   22    M3    pass     6     [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
-3   23    M3    commit         [bridge_burned] 不可逆承诺：最低可启动代次 5→6；此后第 5 代启动会被拒绝。
+1   12    M2    -              [time_recalibrated_by_boot] 实启代次 5→6：时刻校准纪元推进，旧取时证/时段券不再为当前校准。
+1   13    M2    -        6     [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
+2   14    -     -              [shift_advanced] 进入第 2 班。
+2   15    M2    pass     6     [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
+2   16    M2    commit         [bridge_burned] 不可逆承诺：最低可启动代次 5→6；此后第 5 代启动会被拒绝。
+2   17    M3    -              [install_verified] 安装单 TICKET-M3-G6-001 的字节、代次、组件清单和批准摘要核对通过。
+2   18    M3    -              [slot_written] 第 6 代已写入 b 槽并逐文件复核；写文件不等于接班。
+2   19    M3    -              [slot_switched] 启动选择器已设为 b 槽一次性试启；尚需开机自检回执。
+2   20    M3    pass     6     [boot_pass] 第 6 代在 b 槽自检通过（连续合格 1 次）。
+2   21    M3    -              [time_recalibrated_by_boot] 实启代次 5→6：时刻校准纪元推进，旧取时证/时段券不再为当前校准。
+2   22    M3    -        6     [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
+3   23    -     -              [deadline_reached] 第 3 班停用点已到：第 5 代开机将被拒绝；请对合格第六代执行 reconcile/commit，不能让其一直停在试装。
+3   24    M3    pass     6     [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
+3   25    M3    commit         [bridge_burned] 不可逆承诺：最低可启动代次 5→6；此后第 5 代启动会被拒绝。
 ```
 
 ### 每台机器的最终解释和完整记录
@@ -447,8 +454,8 @@ M3  丙机  第六代已永久承诺；最低代次已提高，不能回第五�
   - 班1 由 maintainer-zhou 执行；5→6；理由: 两张连续合格真机回执，烧桥时机成熟
 
 ## 历次试启动/恢复回执
-- R-M1-0001 班0 b槽 第6代 trial=pass (sig 105ef61970e0…)；起点前已见到的甲机第一次试启合格回执
-- R-M1-0002 班1 b槽 第6代 boot_self_check=pass (sig 82cc4b7feffb…)；甲机第二次自检：持续健康
+- R-M1-0001 班0 b槽 第6代 trial=pass (sig f8cc9e8e6615…)；起点前已见到的甲机第一次试启合格回执
+- R-M1-0002 班1 b槽 第6代 boot_self_check=pass (sig 660a9f94c990…)；甲机第二次自检：持续健康
 
 ## 班次时间线
 - 班0 #2 [trial_pass] 甲机第六代第一次试启自检通过，已登记接班；回旧版的桥仍在。
@@ -475,8 +482,8 @@ M3  丙机  第六代已永久承诺；最低代次已提高，不能回第五�
   - 班1 staff-lin: read-archive-card CARD-1042（field-ops-v5）
 
 ## 历次试启动/恢复回执
-- R-M2-0003 班1 b槽 第6代 boot_self_check=pass (sig f26716f10532…)；乙机第一次试启合格
-- R-M2-0004 班2 b槽 第6代 boot_self_check=pass (sig 432e3e1420f8…)；乙机第二次自检合格
+- R-M2-0003 班1 b槽 第6代 boot_self_check=pass (sig 38ab013344dd…)；乙机第一次试启合格
+- R-M2-0004 班2 b槽 第6代 boot_self_check=pass (sig 79f239d4e74e…)；乙机第二次自检合格
 
 ## 班次时间线
 - 班1 #4 [field_operation] 按旧合同 field-ops-v5 接受现场操作：read-archive-card CARD-1042
@@ -485,9 +492,10 @@ M3  丙机  第六代已永久承诺；最低代次已提高，不能回第五�
 - 班1 #9 [resume_switch] 掉电恢复：根据持久记录重新选择 b 试启槽。
 - 班1 #10 [resume_await_boot] 掉电恢复完成：安装单等待开机自检。
 - 班1 #11 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 1 次）。
-- 班1 #12 [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
-- 班2 #14 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
-- 班2 #15 [bridge_burned] 不可逆承诺：最低可启动代次 5→6；此后第 5 代启动会被拒绝。
+- 班1 #12 [time_recalibrated_by_boot] 实启代次 5→6：时刻校准纪元推进，旧取时证/时段券不再为当前校准。
+- 班1 #13 [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
+- 班2 #15 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
+- 班2 #16 [bridge_burned] 不可逆承诺：最低可启动代次 5→6；此后第 5 代启动会被拒绝。
 
 # M3（丙机 / BING-0003）
 
@@ -507,17 +515,33 @@ M3  丙机  第六代已永久承诺；最低代次已提高，不能回第五�
   - 班3 由 deadline-policy 执行；5→6；理由: 到班点后，获准且最近自检合格的新系统不得继续停在试装，策略自动作出代次承诺
 
 ## 历次试启动/恢复回执
-- R-M3-0005 班2 b槽 第6代 boot_self_check=pass (sig f051098468c2…)；丙机第一次试启合格
-- R-M3-0006 班3 b槽 第6代 boot_self_check=pass (sig 4e4eac5ca155…)；丙机第二次自检仍健康
+- R-M3-0005 班2 b槽 第6代 boot_self_check=pass (sig 7d0bd71eb4f2…)；丙机第一次试启合格
+- R-M3-0006 班3 b槽 第6代 boot_self_check=pass (sig f86d7fe17f10…)；丙机第二次自检仍健康
 
 ## 班次时间线
-- 班2 #16 [install_verified] 安装单 TICKET-M3-G6-001 的字节、代次、组件清单和批准摘要核对通过。
-- 班2 #17 [slot_written] 第 6 代已写入 b 槽并逐文件复核；写文件不等于接班。
-- 班2 #18 [slot_switched] 启动选择器已设为 b 槽一次性试启；尚需开机自检回执。
-- 班2 #19 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 1 次）。
-- 班2 #20 [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
-- 班3 #22 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
-- 班3 #23 [bridge_burned] 不可逆承诺：最低可启动代次 5→6；此后第 5 代启动会被拒绝。
+- 班2 #17 [install_verified] 安装单 TICKET-M3-G6-001 的字节、代次、组件清单和批准摘要核对通过。
+- 班2 #18 [slot_written] 第 6 代已写入 b 槽并逐文件复核；写文件不等于接班。
+- 班2 #19 [slot_switched] 启动选择器已设为 b 槽一次性试启；尚需开机自检回执。
+- 班2 #20 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 1 次）。
+- 班2 #21 [time_recalibrated_by_boot] 实启代次 5→6：时刻校准纪元推进，旧取时证/时段券不再为当前校准。
+- 班2 #22 [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
+- 班3 #24 [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
+- 班3 #25 [bridge_burned] 不可逆承诺：最低可启动代次 5→6；此后第 5 代启动会被拒绝。
+
+## 时刻认证总览
+
+### M1 时刻认证
+- 校准纪元: 0；当前锚点: -
+- 上次实启代次: 6
+
+### M2 时刻认证
+- 校准纪元: 1；当前锚点: -
+- 上次实启代次: 6
+
+### M3 时刻认证
+- 校准纪元: 1；当前锚点: -
+- 上次实启代次: 6
+
 
 ## 全班次记录
 
@@ -535,17 +559,19 @@ M3  丙机  第六代已永久承诺；最低代次已提高，不能回第五�
 1   9     M2    -              [resume_switch] 掉电恢复：根据持久记录重新选择 b 试启槽。
 1   10    M2    -              [resume_await_boot] 掉电恢复完成：安装单等待开机自检。
 1   11    M2    pass     6     [boot_pass] 第 6 代在 b 槽自检通过（连续合格 1 次）。
-1   12    M2    -        6     [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
-2   13    -     -              [shift_advanced] 进入第 2 班。
-2   14    M2    pass     6     [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
-2   15    M2    commit         [bridge_burned] 不可逆承诺：最低可启动代次 5→6；此后第 5 代启动会被拒绝。
-2   16    M3    -              [install_verified] 安装单 TICKET-M3-G6-001 的字节、代次、组件清单和批准摘要核对通过。
-2   17    M3    -              [slot_written] 第 6 代已写入 b 槽并逐文件复核；写文件不等于接班。
-2   18    M3    -              [slot_switched] 启动选择器已设为 b 槽一次性试启；尚需开机自检回执。
-2   19    M3    pass     6     [boot_pass] 第 6 代在 b 槽自检通过（连续合格 1 次）。
-2   20    M3    -        6     [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
-3   21    -     -              [deadline_reached] 第 3 班停用点已到：第 5 代开机将被拒绝；请对合格第六代执行 reconcile/commit，不能让其一直停在试装。
-3   22    M3    pass     6     [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
-3   23    M3    commit         [bridge_burned] 不可逆承诺：最低可启动代次 5→6；此后第 5 代启动会被拒绝。
+1   12    M2    -              [time_recalibrated_by_boot] 实启代次 5→6：时刻校准纪元推进，旧取时证/时段券不再为当前校准。
+1   13    M2    -        6     [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
+2   14    -     -              [shift_advanced] 进入第 2 班。
+2   15    M2    pass     6     [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
+2   16    M2    commit         [bridge_burned] 不可逆承诺：最低可启动代次 5→6；此后第 5 代启动会被拒绝。
+2   17    M3    -              [install_verified] 安装单 TICKET-M3-G6-001 的字节、代次、组件清单和批准摘要核对通过。
+2   18    M3    -              [slot_written] 第 6 代已写入 b 槽并逐文件复核；写文件不等于接班。
+2   19    M3    -              [slot_switched] 启动选择器已设为 b 槽一次性试启；尚需开机自检回执。
+2   20    M3    pass     6     [boot_pass] 第 6 代在 b 槽自检通过（连续合格 1 次）。
+2   21    M3    -              [time_recalibrated_by_boot] 实启代次 5→6：时刻校准纪元推进，旧取时证/时段券不再为当前校准。
+2   22    M3    -        6     [takeover_registered] 非现役 b 槽开机合格，已登记第 6 代接班；旧 a 槽保留为原地回退。
+3   23    -     -              [deadline_reached] 第 3 班停用点已到：第 5 代开机将被拒绝；请对合格第六代执行 reconcile/commit，不能让其一直停在试装。
+3   24    M3    pass     6     [boot_pass] 第 6 代在 b 槽自检通过（连续合格 2 次）。
+3   25    M3    commit         [bridge_burned] 不可逆承诺：最低可启动代次 5→6；此后第 5 代启动会被拒绝。
 ```
 ```

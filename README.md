@@ -9,7 +9,9 @@
 - 掉电后从原子写入的持久 JSON / JSONL 日志继续；
 - 按机器号解释最后到底启动了第五代、第六代，还是已停用；
 - 三个逻辑班次后的第五代统一停用；
-- 同一起点的“一直健康”和“首次成功后又失败”回放。
+- 同一起点的“一直健康”和“首次成功后又失败”回放；
+- 离线保全时刻认证：可验对时件→闭区间可能时拍、由实启组件决定受信对时版本、
+  时段券离线续业与近拍对时件两条放行路径、倒拨/未知纪元/合法慢钟区分。
 
 ## 先给结论：什么时候可以烧掉回旧版的桥？
 
@@ -31,7 +33,8 @@
 - [`records/acceptance-demo.md`](records/acceptance-demo.md)：正确切换、篡改组件中止、试启失败不接班、掉电续跑；
 - [`records/replay-healthy.md`](records/replay-healthy.md)：以后一直健康；
 - [`records/replay-flaky-wait.md`](records/replay-flaky-wait.md)：首次成功后失败，但暂不提前烧桥；
-- [`records/whatif-flaky-burn-early.md`](records/whatif-flaky-burn-early.md)：同样失败未来中首次成功后立即烧桥的反事实。
+- [`records/whatif-flaky-burn-early.md`](records/whatif-flaky-burn-early.md)：同样失败未来中首次成功后立即烧桥的反事实；
+- [`records/time-auth-demo.md`](records/time-auth-demo.md)：离线保全时刻认证的验收（正常出领、钟慢歧义、对时席下线、真正回退、恢复新版、两案还原）。
 
 ## 一键运行
 
@@ -188,6 +191,61 @@ python3 -m museum_update --state-dir /tmp/museum-lab operate M2 \
 ```
 
 机器已停用、最近开机失败/被阻止，或当前代次已被班点策略禁止时，操作会被拒绝。
+
+## 6. 离线保全时刻认证
+
+保全钟走得忽快忽慢，钟面数字本身不作依据。控制器只承认从一次**可验证对时**
+出发的**闭区间**：对时件（`museum-sync-artifact`）签明“本地读数 `L0` 时真实参考拍
+为 `R0`，此后每一拍真实经过时长在签定的 `[tick_min, tick_max]` 内”，由受信对时席
+签名。由此对每台钟的每个本地读数只能给出可能真实拍的闭区间。
+
+**受信对时版本由实启凭据与真正读到的组件决定**：`time-trust` 从该机最近一次签名
+`pass` 回执（机器/槽位/代次相符）推导实启代次，并逐文件复核实启槽真正读到的组件
+字节。第五代组件无法辨认 `sync-v6`，第五代只能据 `sync-v5`（且只认 `epoch-5`）。真正
+回退到不辨新版的组件后，旧 `sync-v6` 取时证/时段券**保留审计但不再是当前校准**。
+
+三种钟况分开记录：**倒拨**（本地读数回退，拒收）、**未知纪元**（纪元不在该版本已知
+集合）、**合法的慢钟**（`tick_max>1`，接受但区间变宽）。
+
+```bash
+# 推导某机受信版本/纪元（示例：甲机实启第六代只信 sync-v6）
+python3 -m museum_update --state-dir /tmp/museum-lab time-trust M1
+
+# 由受信对时席现签并入一份 sync-v6 对时件：参考拍9↔本地9，每拍恰1，认证9..10整段
+python3 -m museum_update --state-dir /tmp/museum-lab time-sync M1 \
+  --version sync-v6 --epoch epoch-6 --reference-tick 9 --local-reading 9 \
+  --tick-min 1 --tick-max 1 --certified-from 9 --certified-until 10
+# 或用 --sync some-artifact.json 提交外部已签对时件
+```
+
+**阅档柜**掌管原件、许可的实际始末拍、本次已领人及现场卷封。只有**本拍所有可相容
+时刻都落在该人许可与已证整段内**才交确定可读件；若还可能早到或越期，暂收并候重新
+校定。
+
+```bash
+python3 -m museum_update --state-dir /tmp/museum-lab time-case CASE-OK \
+  --cabinet CAB-1042 --item BOX-1042 --permit-start 9 --permit-end 11 \
+  --borrower staff-lin --site reading-room-3 --seal seal-8821 --machine M1
+python3 -m museum_update --state-dir /tmp/museum-lab time-cert M1 CASE-OK
+python3 -m museum_update --state-dir /tmp/museum-lab time-review M1 CASE-OK \
+  --reading 9 --site reading-room-3 --seal seal-8821            # 读数9可能时拍全在许可内 -> 放行
+```
+
+两种实办都支持：
+
+- **时段券（离线续业）**：`time-voucher M1 CAB-1042` 给每台柜发一份只在**已证整段**
+  有效的本地时段券，断对时席也能续业。校准钟若漂移较大，券会**保留更多边缘拍不用**
+  （慢钟默认留 1 个边缘拍，也可 `--guard-ticks`）。开柜时加 `--method voucher`。
+- **近拍对时件（保住窄窗口）**：`time-review ... --near-sync near.json`，对边缘拍按本
+  案找可验近拍对时件再开柜；与见证钟失联时缺 `--near-sync` 则该疑义案暂收（`NEEDS_NEAR_SYNC`）。
+
+无论哪路，放行记录都保留异地核开的是哪份卷件（`item`）、以及当时基于哪项取时证
+（`based_on_document` 指向取时证或时段券 id 及其签名）。`time-reconstruct M2` 还原
+前后各案签收详情；校正前已签旧案（旧证/旧券）以 `retained` 状态保留。
+
+具体覆盖“正常预约出领 / 钟慢一拍有歧义 / 对时席临时下线”“真正回退”“恢复新版但截止
+改到第九拍也不据旧券”等场景的实际输出见
+[`records/time-auth-demo.md`](records/time-auth-demo.md)。
 
 ## 掉电恢复
 

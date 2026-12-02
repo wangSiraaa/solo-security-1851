@@ -6,6 +6,61 @@ from typing import Any, Dict, List, Optional
 from .controller import STATE_LABELS, boot_block_reason
 
 
+def timekeeping_summary(state: Dict[str, Any], machine_id: Optional[str] = None) -> str:
+    """Markdown summary of time authentication for one or all machines."""
+    tk = state.get("timekeeping")
+    if not tk:
+        return "（无时刻认证数据）"
+    lines: List[str] = []
+    mids = [machine_id] if machine_id else list(tk["machines"])
+    for mid in mids:
+        t = tk["machines"].get(mid)
+        if not t:
+            continue
+        lines.append(f"### {mid} 时刻认证")
+        lines.append(f"- 校准纪元: {t.get('calibration_id', 0)}；当前锚点: {t.get('current_anchor') or '-'}")
+        lines.append(f"- 上次实启代次: {t.get('last_booted_generation')}")
+        if t.get("anchors"):
+            for a in t["anchors"]:
+                mark = "当前" if a["sync_id"] == t.get("current_anchor") else "历史"
+                lines.append(
+                    f"  - [{mark}] {a['sync_id']} {a['version']}/{a['epoch']} 参考拍"
+                    f"{a['reference_tick']}↔本地{a['local_reading']} 每拍[{a['tick_min']},{a['tick_max']}]"
+                    f"({a['clock_rate']}) 校准{a['calibration_id']}"
+                )
+        if t.get("faults"):
+            lines.append("- 已见故障（倒拨/未知纪元/版本不受支持等）:")
+            for f in t["faults"]:
+                lines.append(f"  - {f['fault']}: {f['detail']}")
+        if t.get("certificates"):
+            lines.append("- 取时证:")
+            for c in t["certificates"]:
+                mark = "当前" if c["calibration_id"] == t.get("calibration_id") else "保留(校正前)"
+                lines.append(
+                    f"  - {c['certificate_id']} 案{c['case_id']} {c['version']}/{c['epoch']} "
+                    f"校准{c['calibration_id']} [{mark}] sig {c['signature'][:12]}…"
+                )
+        if t.get("vouchers"):
+            lines.append("- 时段券:")
+            for v in t["vouchers"]:
+                mark = "当前" if v["calibration_id"] == t.get("calibration_id") else "保留(校正前)"
+                lines.append(
+                    f"  - {v['voucher_id']} 柜{v.get('cabinet')} 本地[{v['local_range'][0]},{v['local_range'][1]}]"
+                    f"可放行至{v['usable_local_until']} 校准{v['calibration_id']} [{mark}]"
+                )
+        lines.append("")
+    if tk.get("releases"):
+        lines.append("### 已交确定可读件")
+        for r in tk["releases"]:
+            iv = r.get("interval") or {}
+            lines.append(
+                f"- {r['release_id']} 案{r['case_id']} 卷件 {r['item']} 借阅人 {r['borrower']} "
+                f"本地读数 {r['reading']} 可能时拍 {iv.get('low')}..{iv.get('high')} "
+                f"许可 {r['permit'][0]}..{r['permit'][1]} 依据 {r['document_kind']} {r['based_on_document']}"
+            )
+    return "\n".join(lines)
+
+
 def shifts_remaining(state: Dict[str, Any]) -> int:
     clock = state["clock"]
     return max(0, int(clock["deadline_shift"]) - int(clock["shift"]))
@@ -198,6 +253,10 @@ def format_all_markdown(state: Dict[str, Any]) -> str:
     parts = ["# 三台模拟机最终记录", "", "```text", format_overview(state), "```", ""]
     for mid in sorted(state["machines"]):
         parts.append(format_machine_report(state, mid))
+    parts.append("## 时刻认证总览")
+    parts.append("")
+    parts.append(timekeeping_summary(state))
+    parts.append("")
     parts.append("## 全班次记录")
     parts.append("")
     parts.append("```text")

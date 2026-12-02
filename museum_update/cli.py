@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from . import controller
+from . import timekeep
 from .errors import CtlError, PowerCut
 from .packages import verify_package
 from .report import (
@@ -206,6 +207,116 @@ def cmd_operate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_time_trust(args: argparse.Namespace) -> int:
+    store = _store(args)
+    state = _load_state(store)
+    tc = timekeep.trust_context(store, state, args.machine)
+    _print_json(tc)
+    return 0
+
+
+def cmd_time_sync(args: argparse.Namespace) -> int:
+    store = _store(args)
+    state = _load_state(store)
+    artifact = _load_json_file(args.sync) if args.sync else None
+    if artifact is None:
+        artifact = timekeep.make_sync_artifact(
+            state,
+            machine=args.machine,
+            version=args.version,
+            epoch=args.epoch,
+            reference_tick=args.reference_tick,
+            local_reading=args.local_reading,
+            tick_min=args.tick_min,
+            tick_max=args.tick_max,
+            certified_from=args.certified_from if args.certified_from is not None else args.local_reading,
+            certified_until=args.certified_until,
+        )
+    result = timekeep.ingest_sync(store, state, args.machine, artifact)
+    if args.json:
+        _print_json(result)
+    elif result["ok"]:
+        a = result["anchor"]
+        print(f"🕰️ {args.machine} 对时件生效 {a['sync_id']}（{a['version']}/{a['epoch']}/{a['clock_rate']}），"
+              f"参考拍 {a['reference_tick']} ↔ 本地 {a['local_reading']}，校准纪元 {result['calibration_id']}")
+    else:
+        print(f"⛔ 对时件被拒 [{result['fault']}]: {result['detail']}")
+    return 0 if result["ok"] else 2
+
+
+def cmd_time_case(args: argparse.Namespace) -> int:
+    store = _store(args)
+    state = _load_state(store)
+    case = timekeep.open_case(
+        state,
+        case_id=args.case_id,
+        cabinet=args.cabinet,
+        item=args.item,
+        permit_start=args.permit_start,
+        permit_end=args.permit_end,
+        borrower=args.borrower,
+        site=args.site,
+        seal=args.seal,
+        machine=args.machine,
+    )
+    store.save(state)
+    _print_json(case)
+    return 0
+
+
+def cmd_time_cert(args: argparse.Namespace) -> int:
+    store = _store(args)
+    state = _load_state(store)
+    doc = timekeep.issue_certificate(store, state, args.machine, args.case_id)
+    _print_json(doc)
+    return 0
+
+
+def cmd_time_voucher(args: argparse.Namespace) -> int:
+    store = _store(args)
+    state = _load_state(store)
+    target = args.case_or_cabinet
+    cases = state["timekeeping"]["cases"]
+    cabinet = cases[target]["cabinet"] if target in cases else target
+    doc = timekeep.issue_cabinet_voucher(store, state, args.machine, cabinet, args.guard_ticks)
+    _print_json(doc)
+    return 0
+
+
+def cmd_time_review(args: argparse.Namespace) -> int:
+    store = _store(args)
+    state = _load_state(store)
+    near_sync = _load_json_file(args.near_sync) if args.near_sync else None
+    result = timekeep.review_cabinet(
+        store,
+        state,
+        machine_id=args.machine,
+        case_id=args.case_id,
+        reading=args.reading,
+        site=args.site,
+        seal=args.seal,
+        method=args.method,
+        near_sync=near_sync,
+        by=args.by,
+    )
+    if args.json:
+        _print_json(result)
+    elif result["ok"]:
+        print(f"📦 {args.case_id} 交确定可读件 {result['release']['item']}："
+              f"可能时拍 {result['interval']['low_num']:.3f}..{result['interval']['high_num']:.3f} 全在许可内；"
+              f"依据 {result['document_kind']} {result['based_on_document']}")
+    else:
+        print(f"⏸️ {args.case_id} 暂不能开柜 [{result['reason_code']}]: {result['detail']}；应签 {result['signable_order']}")
+    return 0 if result["ok"] else 9
+
+
+def cmd_time_reconstruct(args: argparse.Namespace) -> int:
+    state = _load_state(_store(args))
+    data = timekeep.reconstruct(state, args.machine)
+    _print_json(data)
+    return 0
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     state = _load_state(_store(args))
     if args.json:
@@ -318,6 +429,69 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--by", default="field-staff")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_operate)
+
+    p = sub.add_parser("time-trust", help="从实启凭据与真正读到的组件推导受信对时版本/纪元")
+    p.add_argument("machine")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_time_trust)
+
+    p = sub.add_parser("time-sync", help="提交并摄取一份可验对时件（或按参数由受信对时席现签）")
+    p.add_argument("machine")
+    p.add_argument("--sync", help="对时件 JSON 文件；缺省时按参数由受信对时席生成")
+    p.add_argument("--version", default="sync-v6")
+    p.add_argument("--epoch", default="epoch-6")
+    p.add_argument("--reference-tick", type=int, required=False)
+    p.add_argument("--local-reading", type=int, required=False)
+    p.add_argument("--tick-min", default="1")
+    p.add_argument("--tick-max", default="1")
+    p.add_argument("--certified-from", dest="certified_from", type=int, default=None)
+    p.add_argument("--certified-until", dest="certified_until", type=int, required=False)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_time_sync)
+
+    p = sub.add_parser("time-case", help="开立阅档案：柜、卷件、许可实际始末拍、借阅人、现场、卷封")
+    p.add_argument("case_id")
+    p.add_argument("--cabinet", required=True)
+    p.add_argument("--item", required=True)
+    p.add_argument("--permit-start", dest="permit_start", type=int, required=True)
+    p.add_argument("--permit-end", dest="permit_end", type=int, required=True)
+    p.add_argument("--borrower", required=True)
+    p.add_argument("--site", required=True)
+    p.add_argument("--seal", required=True)
+    p.add_argument("--machine", default=None)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_time_case)
+
+    p = sub.add_parser("time-cert", help="为本案当前校准签发取时证")
+    p.add_argument("machine")
+    p.add_argument("case_id")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_time_cert)
+
+    p = sub.add_parser("time-voucher", help="为每台柜签发只在已证整段有效的本地时段券（可断网续业）")
+    p.add_argument("machine")
+    p.add_argument("case_or_cabinet", help="案号（取其实体柜）或实体柜名")
+    p.add_argument("--guard-ticks", dest="guard_ticks", type=int, default=None,
+                   help="保留不用的边缘拍数；缺省时慢钟保留 1 拍，精确钟保留 0 拍")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_time_voucher)
+
+    p = sub.add_parser("time-review", help="柜前核对：仅当所有相容时拍都在许可内才交确定可读件")
+    p.add_argument("machine")
+    p.add_argument("case_id")
+    p.add_argument("--reading", type=int, required=True, help="当前设备本地读数（仅作输入，不作依据）")
+    p.add_argument("--site", required=True)
+    p.add_argument("--seal", required=True)
+    p.add_argument("--method", choices=["near", "voucher"], default="near")
+    p.add_argument("--near-sync", dest="near_sync", default=None, help="边缘拍时可验的近拍对时件 JSON")
+    p.add_argument("--by", default="timekeeper")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_time_review)
+
+    p = sub.add_parser("time-reconstruct", help="还原前后各案签收详情（含校正前保留的旧证/旧券）")
+    p.add_argument("machine", nargs="?")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_time_reconstruct)
 
     p = sub.add_parser("status", help="显示三机总览")
     p.add_argument("--json", action="store_true")
